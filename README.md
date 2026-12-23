@@ -27,7 +27,7 @@ Gold Medal, INOVA 2025 · 1st Runner-Up, APICTA Awards 2025
 
 ## Contents
 
-[Why it matters](#why-it-matters) · [Workflow](#workflow) · [Screens](#screens) · [Architecture](#architecture) · [Real vs demo](#real-vs-demo) · [Results](#results) · [Limits](#limits) · [Team](#team) · [Image credits](#image-credits) · [License](#license)
+[Why it matters](#why-it-matters) · [Workflow](#workflow) · [Screens](#screens) · [Architecture](#architecture) · [Real vs demo](#real-vs-demo) · [Results](#results) · [Run it](#run-it) · [Limits](#limits) · [Team](#team) · [Image credits](#image-credits) · [License](#license)
 
 ## Why it matters
 
@@ -39,10 +39,9 @@ Listening to the heart is cheap and quick, but hearing a murmur takes years of p
 |---|---|---|
 | Patient | Age, sex and history are entered | Working |
 | Sound | A WAV or MP3 recording is uploaded | Working |
-| Position | The listening position on the chest is chosen | Working |
 | Signal | Heart rate, rhythm and frequency content are measured | Working |
 | Class | Normal, murmur, valve narrowing, fast or slow rate | Experimental, rule-based |
-| Live recording | Sound is recorded from the microphone | The result is a fixed demo answer |
+| Live recording | Sound is recorded from the microphone | Waveform only, no class |
 | Questions | The user asks about the result in Thai or English | Needs an external language model |
 
 ## Screens
@@ -51,7 +50,7 @@ Captured from the running app in December 2026.
 
 | Web | |
 |---|---|
-| ![Patients](assets/patients.png)<br>Patient list, with made-up patients | ![Upload](assets/upload.png)<br>Add a recording and the listening position |
+| ![Patients](assets/patients.png)<br>Patient list, with made-up patients | ![Upload](assets/upload.png)<br>Add a recording |
 
 ## Architecture
 
@@ -73,8 +72,8 @@ flowchart LR
 | Item | Real | Demo or simulated |
 |---|---|---|
 | Upload, signal processing, waveform | Working software | |
-| Class on screen | Computed from the uploaded sound by rules | The percentage in the app is a display value, not a measured probability |
-| Microphone recording | The waveform is real | The class is always "normal" |
+| Class on screen | Computed from the uploaded sound by rules | The score is not a measured probability of disease |
+| Microphone recording | The waveform is real | It is not analysed |
 | Trained neural network | Trained during the project | Not connected to this web app |
 
 ## Results
@@ -88,6 +87,19 @@ These are tests of the rule-based class in the web app. None of them is a clinic
 | Real murmur recordings called murmur | 32 of 125 | Same set and date |
 
 The rules do not carry over to real recordings. The next step is to connect a trained model and test it on patients it has never seen.
+
+## Run it
+
+Needs Docker. The question chat also needs your own OpenAI API key; the sound upload works without one.
+
+```bash
+cp env.example .env
+docker compose up --build
+```
+
+Open http://localhost:58502. The sign-in is a demo: any name works, so do not put this app on the internet or enter real patient data.
+
+Without Docker, run `uvicorn app.main:app --port 8001` in `backend/` and `npm install && npm run dev` in `frontend/`. The backend needs Python 3.11 and FFmpeg. Tests: `python -m pytest tests` in `backend/`.
 
 ## Limits
 
@@ -106,4 +118,4 @@ The waveform is from the PASCAL Classifying Heart Sounds Challenge 2011 (Bentley
 
 ## License
 
-All rights reserved. This page is a showcase: the source code, model weights and recordings are not public.
+All rights reserved. The source code is here to read. The trained model weights and the recordings are not included.

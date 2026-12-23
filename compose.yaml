@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:58501:8000"
+    volumes:
+      - ./backend:/app
+      - /app/.venv
+      - backend_temp_audio:/app/temp_audio # Volume for temporary audio files
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    labels:
+      - "cardiacz.service=backend"
+      - "cardiacz.version=1.0.0"
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:58502:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - REACT_APP_API_URL=http://backend:8000 # อัปเดต backend URL
+      - REACT_APP_ENV=production
+    labels:
+      - "cardiacz.service=frontend"
+      - "cardiacz.version=1.0.0"
+
+volumes:
+  backend_temp_audio:
+    driver: local
+    labels:
+      - "cardiacz.volume=temp_audio"
